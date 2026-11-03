@@ -213,6 +213,12 @@ export default function App() {
         <div className="mt-auto px-4 pb-5 pt-4 border-t border-slate-800">
           <div className="text-xs text-slate-500">TechTalk Community</div>
           <div className="text-xs text-slate-600 mt-0.5">Internal planning tool</div>
+          <button
+            onClick={() => supabase.auth.signOut()}
+            className="mt-3 w-full px-3 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800 text-left"
+          >
+            Sign out
+          </button>
         </div>
       </aside>
 
