@@ -5,20 +5,13 @@ import EventListView from './EventListView';
 import TagManager from './TagManager';
 import CreateEventModal from './CreateEventModal';
 
-const MONTHS = [
-  { label: 'Jan', value: 0, year: 2026 },
-  { label: 'Feb', value: 1, year: 2026 },
-  { label: 'Mar', value: 2, year: 2026 },
-  { label: 'Apr', value: 3, year: 2026 },
-  { label: 'May', value: 4, year: 2026 },
-  { label: 'Jun', value: 5, year: 2026 },
-  { label: 'Jul', value: 6, year: 2026 },
-  { label: 'Aug', value: 7, year: 2026 },
-  { label: 'Sep', value: 8, year: 2026 },
-  { label: 'Oct', value: 9, year: 2026 },
-  { label: 'Nov', value: 10, year: 2026 },
-  { label: 'Dec', value: 11, year: 2026 },
-];
+// Add a year here to extend the calendar
+const YEARS = [2026, 2027];
+const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const MONTHS = YEARS.flatMap(year =>
+  MONTH_LABELS.map((label, value) => ({ label, value, year }))
+);
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -142,7 +135,7 @@ export default function CalendarView({
         <div className="flex items-end justify-between">
           <div>
             <h1 className="text-xl font-bold text-gray-900">Event Calendar</h1>
-            <p className="text-xs text-gray-400 mt-0.5">2026 Season · {localEvents.length} events</p>
+            <p className="text-xs text-gray-400 mt-0.5">{YEARS[0]}-{String(YEARS[YEARS.length - 1]).slice(2)} Season · {localEvents.length} events</p>
           </div>
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 rounded-xl border border-gray-100">
@@ -276,10 +269,23 @@ export default function CalendarView({
                 className="p-1 rounded hover:bg-gray-200 text-gray-500 disabled:opacity-30 flex-shrink-0"
                 disabled={monthIdx === 0}
               >‹</button>
-              <div className="flex gap-1 flex-wrap flex-1 justify-center">
-                {MONTHS.map((m, i) => (
+              <div className="flex gap-1 flex-shrink-0 mr-2 bg-gray-100 rounded-lg p-0.5">
+                {YEARS.map(y => (
                   <button
-                    key={m.label}
+                    key={y}
+                    onClick={() => setMonthIdx(MONTHS.findIndex(m => m.year === y && m.value === month))}
+                    className={`px-2 py-0.5 rounded-md text-xs font-semibold transition-colors ${
+                      y === year ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-900'
+                    }`}
+                  >
+                    {y}
+                  </button>
+                ))}
+              </div>
+              <div className="flex gap-1 flex-wrap flex-1 justify-center">
+                {MONTHS.map((m, i) => m.year !== year ? null : (
+                  <button
+                    key={`${m.year}-${m.value}`}
                     onClick={() => setMonthIdx(i)}
                     className={`px-2.5 py-1 rounded text-sm font-medium transition-colors ${
                       i === monthIdx ? 'bg-gray-900 text-white' : 'text-gray-500 hover:bg-gray-100 hover:text-gray-900'
@@ -299,7 +305,7 @@ export default function CalendarView({
             {/* Month heading + legend */}
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h2 className="text-xl font-bold text-gray-900">{MONTHS[monthIdx].label} 2026</h2>
+                <h2 className="text-xl font-bold text-gray-900">{MONTHS[monthIdx].label} {year}</h2>
                 <p className="text-xs text-gray-400 mt-0.5">{filtered.length} event{filtered.length !== 1 ? 's' : ''} this month</p>
               </div>
               <div className="flex items-center gap-3 text-xs text-gray-500 flex-wrap">

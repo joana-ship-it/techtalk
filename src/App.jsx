@@ -153,7 +153,7 @@ export default function App() {
             </div>
             <div>
               <div className="text-white font-bold text-sm leading-tight">TechTalk</div>
-              <div className="text-slate-500 text-xs">2026 Season</div>
+              <div className="text-slate-500 text-xs">2026-27 Season</div>
             </div>
           </div>
         </div>
