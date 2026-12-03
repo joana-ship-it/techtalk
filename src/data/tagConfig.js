@@ -23,8 +23,8 @@ export const DEFAULT_TAG_CONFIG = {
     { label: 'Breakfast Club', colorId: 'orange' },
   ],
   audienceTypes: [
-    { label: 'Job Seeker', colorId: 'sky' },
-    { label: 'Career Growth', colorId: 'violet' },
+    { label: 'Job Seeker Hub', colorId: 'sky' },
+    { label: 'AI Hub', colorId: 'violet' },
   ],
   statuses: [
     { label: 'Done', colorId: 'green' },
@@ -36,4 +36,32 @@ export const DEFAULT_TAG_CONFIG = {
     { label: 'Joana', colorId: 'teal' },
     { label: 'Joana, Roxanne', colorId: 'purple' },
   ],
+};
+
+// Optional event tag, separate from audience. Classes are written out in full so Tailwind keeps them.
+export const EVENT_TAGS = [
+  {
+    label: 'Ambassador',
+    badge: 'bg-[#E8833A] text-white',
+    pill: 'bg-[#E8833A] text-white border-[#E8833A]',
+    cardBorder: 'border-2 border-dashed border-[#E8833A]',
+  },
+  {
+    label: 'Partner',
+    badge: 'bg-[#3B6FD4] text-white',
+    pill: 'bg-[#3B6FD4] text-white border-[#3B6FD4]',
+    cardBorder: 'border-2 border-[#3B6FD4]',
+  },
+];
+
+// Events tagged before Partner existed were saved as ambassador: true
+export function getEventTag(event) {
+  const label = event.tag ?? (event.ambassador ? 'Ambassador' : '');
+  return EVENT_TAGS.find(t => t.label === label) || null;
+}
+
+// Old audience names still saved in the database, renamed on load
+export const AUDIENCE_RENAMES = {
+  'Job Seeker': 'Job Seeker Hub',
+  'Career Growth': 'AI Hub',
 };

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { COLORS } from '../data/tagConfig';
+import { COLORS, EVENT_TAGS, getEventTag } from '../data/tagConfig';
 
 const SPEAKER_STATUSES = ['Confirmed', 'Pending', 'Potential', 'Unknown'];
 
@@ -255,20 +255,35 @@ export default function EventListView({ events, onSelectEvent, getMergedEvent, t
                       onClick={ev => ev.stopPropagation()}
                       className="text-xs border border-gray-300 rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-gray-400"
                     >
+                      <option value="">No audience</option>
                       {audienceTypes.map(t => <option key={t.label}>{t.label}</option>)}
                     </select>
-                  ) : (
+                  ) : merged.type ? (
                     <span className={`text-xs px-2 py-0.5 rounded-full font-medium border cursor-pointer hover:opacity-80 ${audC.bg} ${audC.text} ${audC.border}`}>
                       {merged.type}
                     </span>
+                  ) : (
+                    <span className="text-xs text-gray-300 hover:text-gray-500">+ audience</span>
                   )}
                 </td>
 
                 {/* Tag */}
-                <td className="px-3 py-2 whitespace-nowrap cursor-pointer" onClick={() => commitEdit(e.id, 'ambassador', !merged.ambassador)}>
-                  {merged.ambassador ? (
-                    <span className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#E8833A] text-white hover:opacity-80">
-                      Ambassador
+                <td className="px-3 py-2 whitespace-nowrap cursor-pointer" onClick={(ev) => startEdit(e.id, 'tag', ev)}>
+                  {isEditing(e.id, 'tag') ? (
+                    <select
+                      autoFocus
+                      value={getEventTag(merged)?.label || ''}
+                      onChange={ev => commitEdit(e.id, 'tag', ev.target.value)}
+                      onBlur={() => setEditingCell(null)}
+                      onClick={ev => ev.stopPropagation()}
+                      className="text-xs border border-gray-300 rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-gray-400"
+                    >
+                      <option value="">No tag</option>
+                      {EVENT_TAGS.map(t => <option key={t.label}>{t.label}</option>)}
+                    </select>
+                  ) : getEventTag(merged) ? (
+                    <span className={`text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded hover:opacity-80 ${getEventTag(merged).badge}`}>
+                      {getEventTag(merged).label}
                     </span>
                   ) : (
                     <span className="text-xs text-gray-300 hover:text-gray-500">+ tag</span>

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { EVENTS } from './data/events';
-import { DEFAULT_TAG_CONFIG } from './data/tagConfig';
+import { DEFAULT_TAG_CONFIG, AUDIENCE_RENAMES } from './data/tagConfig';
 import CalendarView from './components/CalendarView';
 import ActionNeededView from './components/ActionNeededView';
 import SpeakerCRM from './components/SpeakerCRM';
@@ -91,6 +91,22 @@ export default function App() {
     });
   }, [dbLoaded]);
 
+  // Rename old audience names in saved data (does nothing once renamed)
+  useEffect(() => {
+    if (!dbLoaded) return;
+    setLocalEvents(prev => {
+      if (!prev.some(e => AUDIENCE_RENAMES[e.type])) return prev;
+      return prev.map(e => AUDIENCE_RENAMES[e.type] ? { ...e, type: AUDIENCE_RENAMES[e.type] } : e);
+    });
+    setTagConfig(prev => {
+      if (!prev.audienceTypes?.some(t => AUDIENCE_RENAMES[t.label])) return prev;
+      return {
+        ...prev,
+        audienceTypes: prev.audienceTypes.map(t => AUDIENCE_RENAMES[t.label] ? { ...t, label: AUDIENCE_RENAMES[t.label] } : t),
+      };
+    });
+  }, [dbLoaded]);
+
   // Sync to Supabase + localStorage whenever state changes (only after initial load)
   useEffect(() => {
     if (!dbLoaded) return;
@@ -137,10 +153,12 @@ export default function App() {
     { label: 'Not started', value: localEvents.filter(e => e.status === 'Not started').length, color: 'text-slate-400' },
   ];
 
-  const audience = [
-    { label: 'Job Seeker', value: localEvents.filter(e => e.type === 'Job Seeker').length, color: 'bg-lime-300' },
-    { label: 'Career Growth', value: localEvents.filter(e => e.type === 'Career Growth').length, color: 'bg-purple-400' },
-  ];
+  const AUDIENCE_BAR_COLORS = ['bg-lime-300', 'bg-purple-400', 'bg-sky-400', 'bg-orange-400'];
+  const audience = (tagConfig.audienceTypes || []).map((t, i) => ({
+    label: t.label,
+    value: localEvents.filter(e => e.type === t.label).length,
+    color: AUDIENCE_BAR_COLORS[i % AUDIENCE_BAR_COLORS.length],
+  }));
 
   return (
     <div className="flex min-h-screen bg-gray-50">

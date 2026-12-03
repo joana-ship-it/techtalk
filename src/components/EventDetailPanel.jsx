@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { COLORS } from '../data/tagConfig';
+import { COLORS, EVENT_TAGS, getEventTag } from '../data/tagConfig';
 
 function EditableLinkField({ label, value, onChange, placeholder }) {
   const [editing, setEditing] = useState(false);
@@ -211,10 +211,13 @@ export default function EventDetailPanel({ event, onClose, brief, easterEgg, pre
               </select>
 
               <select
-                value={event.type}
+                value={event.type || ''}
                 onChange={e => onUpdateField('type', e.target.value)}
-                className={`text-xs rounded-full px-2 py-0.5 font-medium border focus:outline-none cursor-pointer ${audColor.bg} ${audColor.text} ${audColor.border}`}
+                className={`text-xs rounded-full px-2 py-0.5 font-medium border focus:outline-none cursor-pointer ${
+                  event.type ? `${audColor.bg} ${audColor.text} ${audColor.border}` : 'bg-white text-gray-400 border-dashed border-gray-300'
+                }`}
               >
+                <option value="">No audience</option>
                 {audienceTypes.map(t => <option key={t.label}>{t.label}</option>)}
               </select>
 
@@ -235,16 +238,14 @@ export default function EventDetailPanel({ event, onClose, brief, easterEgg, pre
               </select>
 
               <select
-                value={event.ambassador ? 'Ambassador' : ''}
-                onChange={e => onUpdateField('ambassador', e.target.value === 'Ambassador')}
+                value={getEventTag(event)?.label || ''}
+                onChange={e => onUpdateField('tag', e.target.value)}
                 className={`text-xs rounded-full px-2 py-0.5 font-medium border focus:outline-none cursor-pointer ${
-                  event.ambassador
-                    ? 'bg-[#E8833A] text-white border-[#E8833A]'
-                    : 'bg-white text-gray-400 border-dashed border-gray-300'
+                  getEventTag(event)?.pill || 'bg-white text-gray-400 border-dashed border-gray-300'
                 }`}
               >
                 <option value="">No tag</option>
-                <option value="Ambassador">Ambassador</option>
+                {EVENT_TAGS.map(t => <option key={t.label}>{t.label}</option>)}
               </select>
             </div>
 

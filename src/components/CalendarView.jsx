@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { COLORS } from '../data/tagConfig';
+import { COLORS, EVENT_TAGS, getEventTag } from '../data/tagConfig';
 import EventDetailPanel from './EventDetailPanel';
 import EventListView from './EventListView';
 import TagManager from './TagManager';
@@ -85,7 +85,7 @@ export default function CalendarView({
 
   function pillClasses(event, isDragging) {
     const c = formatColor(event.event);
-    const border = event.ambassador ? 'border-2 border-dashed border-[#E8833A]' : `border ${c.border}`;
+    const border = getEventTag(event)?.cardBorder || `border ${c.border}`;
     return `${c.bg} ${c.text} ${border}${isDragging ? ' opacity-40' : ''}`;
   }
 
@@ -97,7 +97,7 @@ export default function CalendarView({
     const d = new Date(e.date + 'T12:00:00');
     if (viewMode === 'calendar' && (d.getFullYear() !== year || d.getMonth() !== month)) return false;
     if (typeFilter !== 'All' && e.type !== typeFilter) return false;
-    if (tagFilter === 'Ambassador' && !e.ambassador) return false;
+    if (tagFilter !== 'All' && getEventTag(e)?.label !== tagFilter) return false;
     if (ownerFilter !== 'All' && e.owner !== ownerFilter) return false;
     if (statusFilter !== 'All' && e.status !== statusFilter) return false;
     return true;
@@ -211,11 +211,11 @@ export default function CalendarView({
         {/* Tag filter */}
         <div className="flex items-center gap-1.5">
           <span className="text-xs text-gray-500 font-medium">Tag:</span>
-          {['All', 'Ambassador'].map(v => (
+          {['All', ...EVENT_TAGS.map(t => t.label)].map(v => (
             <button key={v} onClick={() => setTagFilter(v)}
               className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
                 tagFilter === v
-                  ? (v === 'Ambassador' ? 'bg-[#E8833A] text-white' : 'bg-gray-900 text-white')
+                  ? (EVENT_TAGS.find(t => t.label === v)?.badge || 'bg-gray-900 text-white')
                   : 'text-gray-500 hover:bg-gray-100 hover:text-gray-800'
               }`}>
               {v}
@@ -406,9 +406,9 @@ export default function CalendarView({
                               onClick={() => !isDragging && setSelectedEvent(e)}
                               className={`w-full text-left px-2 py-1.5 rounded-lg text-xs flex flex-col gap-0 cursor-pointer hover:opacity-80 transition-opacity ${pillClasses(merged, isDragging)}`}
                             >
-                              {merged.ambassador && (
-                                <span className="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#E8833A] text-white self-start mb-0.5">
-                                  Ambassador
+                              {getEventTag(merged) && (
+                                <span className={`text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded self-start mb-0.5 ${getEventTag(merged).badge}`}>
+                                  {getEventTag(merged).label}
                                 </span>
                               )}
                               {merged.time && (
