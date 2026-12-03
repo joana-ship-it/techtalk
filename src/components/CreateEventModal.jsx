@@ -15,6 +15,7 @@ export default function CreateEventModal({ date, tagConfig, onSave, onClose }) {
     time: '18:00',
     event: eventFormats[0]?.label || 'Webinar',
     type: audienceTypes[0]?.label || 'Job Seeker',
+    ambassador: false,
     status: statuses.find(s => s.label === 'Not started')?.label || statuses[0]?.label || 'Not started',
     owner: owners[0]?.label || 'Roxanne',
     pillar: '',
@@ -123,6 +124,22 @@ export default function CreateEventModal({ date, tagConfig, onSave, onClose }) {
                   {audienceTypes.map(t => <option key={t.label}>{t.label}</option>)}
                 </select>
               </div>
+            </div>
+
+            {/* Tag */}
+            <div className="flex gap-3">
+              <div className="flex-1">
+                <label className="text-xs font-semibold text-gray-400 uppercase tracking-wide block mb-1">Tag</label>
+                <select
+                  value={form.ambassador ? 'Ambassador' : ''}
+                  onChange={e => set('ambassador', e.target.value === 'Ambassador')}
+                  className="w-full text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                >
+                  <option value="">No tag</option>
+                  <option value="Ambassador">Ambassador</option>
+                </select>
+              </div>
+              <div className="flex-1" />
             </div>
 
             {/* Status + Owner */}

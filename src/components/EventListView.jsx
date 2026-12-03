@@ -157,6 +157,7 @@ export default function EventListView({ events, onSelectEvent, getMergedEvent, t
             <th className="px-3 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">Time</th>
             <th className="px-3 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">Format</th>
             <th className="px-3 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">Audience</th>
+            <th className="px-3 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">Tag</th>
             <th className="px-3 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">Owner</th>
             <th className="px-3 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">Status</th>
             <th className="px-3 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Title</th>
@@ -260,6 +261,17 @@ export default function EventListView({ events, onSelectEvent, getMergedEvent, t
                     <span className={`text-xs px-2 py-0.5 rounded-full font-medium border cursor-pointer hover:opacity-80 ${audC.bg} ${audC.text} ${audC.border}`}>
                       {merged.type}
                     </span>
+                  )}
+                </td>
+
+                {/* Tag */}
+                <td className="px-3 py-2 whitespace-nowrap cursor-pointer" onClick={() => commitEdit(e.id, 'ambassador', !merged.ambassador)}>
+                  {merged.ambassador ? (
+                    <span className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#E8833A] text-white hover:opacity-80">
+                      Ambassador
+                    </span>
+                  ) : (
+                    <span className="text-xs text-gray-300 hover:text-gray-500">+ tag</span>
                   )}
                 </td>
 

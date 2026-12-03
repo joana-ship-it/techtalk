@@ -233,6 +233,19 @@ export default function EventDetailPanel({ event, onClose, brief, easterEgg, pre
               >
                 {owners.map(t => <option key={t.label}>{t.label}</option>)}
               </select>
+
+              <select
+                value={event.ambassador ? 'Ambassador' : ''}
+                onChange={e => onUpdateField('ambassador', e.target.value === 'Ambassador')}
+                className={`text-xs rounded-full px-2 py-0.5 font-medium border focus:outline-none cursor-pointer ${
+                  event.ambassador
+                    ? 'bg-[#E8833A] text-white border-[#E8833A]'
+                    : 'bg-white text-gray-400 border-dashed border-gray-300'
+                }`}
+              >
+                <option value="">No tag</option>
+                <option value="Ambassador">Ambassador</option>
+              </select>
             </div>
 
             <div className="flex items-center gap-2">
